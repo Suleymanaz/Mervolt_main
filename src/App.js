@@ -987,6 +987,7 @@ function App() {
                 <p>Merkez Mah. Mezitli / MERSİN</p>
                 <a href="tel:+903243572636" className="block hover:text-paper">Tel: 0324 357 26 36</a>
                 <a href="tel:+905326997633" className="block hover:text-paper">Gsm: +90 532 699 76 33</a>
+                <a href="mailto:mervoltelektrik@gmail.com" className="block break-all hover:text-paper">mervoltelektrik@gmail.com</a>
               </div>
             </div>
           </div>
