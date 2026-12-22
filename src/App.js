@@ -27,8 +27,8 @@ const SERVICES = [
   { code: 'H-06', title: 'Mühendislik', desc: 'Projelendirme, teknik çizim ve uygulama danışmanlığı.', img: '/hizmet/muhendislik.jpg' },
   { code: 'H-07', title: 'Güneş Enerjisi', desc: 'ORBİT bayiliği ile bireysel ve ticari, lisanslı ve lisanssız güneş enerjisi sistemleri.', img: '/hizmet/gunes.jpg' },
   { code: 'H-08', title: 'Enerji Depolama & Şarj', desc: 'Kesintisiz güç için batarya sistemleri ve elektrikli araç şarj çözümleri.', img: '/hizmet/depolama.jpg' },
-  { code: 'H-09', title: 'Görüntülü Diafon Sistemleri', desc: 'Konut, site ve iş yerleri için görüntülü diafon sistemlerinin kurulumu.', img: '/hizmet/diafon.svg' },
-  { code: 'H-10', title: 'Kamera Sistemleri', desc: 'Ev, iş yeri ve tesisler için güvenlik kamerası sistemlerinin kurulumu.', img: '/hizmet/kamera.svg' },
+  { code: 'H-09', title: 'Görüntülü Diafon Sistemleri', desc: 'Konut, site ve iş yerleri için görüntülü diafon sistemlerinin kurulumu.', img: '/hizmet/diafon.jpg' },
+  { code: 'H-10', title: 'Kamera Sistemleri', desc: 'Ev, iş yeri ve tesisler için güvenlik kamerası sistemlerinin kurulumu.', img: '/hizmet/kamera.jpg', focus: '50% 20%' },
 ];
 
 const STEPS = [
@@ -750,7 +750,7 @@ function App() {
                         </div>
                         <div className={`lg:hidden overflow-hidden transition-all duration-500 ${isActive ? 'max-h-72 mt-3 mb-2' : 'max-h-0'}`}>
                           <div className={`svc-photo relative rounded-2xl overflow-hidden ${lamps[i] ? 'lit' : ''}`}>
-                            <img src={s.img} alt={s.title} loading="lazy" className="w-full h-56 object-cover" />
+                            <img src={s.img} alt={s.title} loading="lazy" className="w-full h-56 object-cover" style={{ objectPosition: s.focus }} />
                             <span className="svc-off-note">Sigorta inik · hat kapalı</span>
                           </div>
                         </div>
