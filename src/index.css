@@ -299,17 +299,7 @@ button { -webkit-tap-highlight-color: transparent; }
 @keyframes spark { to { transform: rotate(var(--a)) translateY(var(--d)); height: 3px; opacity: 0; } }
 
 /* Floating labels */
-.field { position: relative; }
-.field input, .field textarea {
-  width: 100%; background: transparent; border: 0; border-bottom: 1.5px solid rgba(14,15,17,0.2);
-  padding: 1.4rem 0 0.5rem; font-size: 1.05rem; color: #0E0F11; outline: none; resize: none; transition: border-color .3s;
-}
-.field input:focus, .field textarea:focus { border-color: #F39200; }
-.field label { position: absolute; left: 0; top: 1.3rem; color: rgba(14,15,17,0.5); pointer-events: none; transition: all .25s ease; }
-.field input:focus + label, .field input:not(:placeholder-shown) + label,
-.field textarea:focus + label, .field textarea:not(:placeholder-shown) + label {
-  top: 0; font-size: 0.7rem; letter-spacing: .15em; text-transform: uppercase; color: #C26F00;
-}
+
 
 .map-dark { filter: grayscale(1) invert(0.92) contrast(0.9); transition: filter .5s; }
 .map-dark:hover { filter: none; }
