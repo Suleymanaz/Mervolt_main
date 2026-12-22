@@ -298,7 +298,6 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 @keyframes spark { to { transform: rotate(var(--a)) translateY(var(--d)); height: 3px; opacity: 0; } }
 
-/* Floating labels */
 
 
 .map-dark { filter: grayscale(1) invert(0.92) contrast(0.9); transition: filter .5s; }
