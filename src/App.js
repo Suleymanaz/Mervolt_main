@@ -394,9 +394,6 @@ function App() {
   const [lamps, setLamps] = useState(() => SERVICES.map(() => false));
   const [svcRef, svcInView] = useInView(0.25);
 
-  const [formData, setFormData] = useState({ name: '', phone: '', message: '', website: '' });
-  const [formStatus, setFormStatus] = useState({ loading: false, success: false, error: null });
-
   const [refIndex, setRefIndex] = useState(0);
   const [refCardImageIndices, setRefCardImageIndices] = useState({});
   const [visibleCards, setVisibleCards] = useState(3);
@@ -472,29 +469,6 @@ function App() {
 
   const toggleRefCardImage = (refId) => {
     setRefCardImageIndices((prev) => ({ ...prev, [refId]: (prev[refId] || 0) === 0 ? 1 : 0 }));
-  };
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setFormStatus({ loading: true, success: false, error: null });
-    try {
-      const response = await fetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-      if (!response.ok) throw new Error('Mesaj gönderilemedi, lütfen telefonla ulaşın.');
-      setFormStatus({ loading: false, success: true, error: null });
-      setFormData({ name: '', phone: '', message: '', website: '' });
-      setTimeout(() => setFormStatus((prev) => ({ ...prev, success: false })), 5000);
-    } catch (error) {
-      setFormStatus({ loading: false, success: false, error: error.message });
-    }
   };
 
   const activeOn = lamps[active];
@@ -922,33 +896,14 @@ function App() {
                 <Reveal delay={100} className="rounded-3xl bg-paper text-ink p-6 md:p-10">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h3 className="font-display font-black text-2xl md:text-3xl">Hızlı iletişim</h3>
-                      <p className="mt-1 text-ink/60 text-sm">Formu doldurun, en kısa sürede size dönelim.</p>
+                      <h3 className="font-display font-black text-2xl md:text-3xl">Teklif için arayın</h3>
+                      <p className="mt-1 text-ink/60 text-sm">Projenizi telefonda dinleyelim, ihtiyacınızı birlikte netleştirelim.</p>
                     </div>
-                    <Lamp on={formStatus.success} size={34} className="lamp-light-bg shrink-0" />
+                    <Lamp on={powered} size={34} className="lamp-light-bg shrink-0" />
                   </div>
-                  <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-                    <input type="text" name="website" value={formData.website} onChange={handleInputChange} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-                    <div className="field">
-                      <input id="f-name" type="text" name="name" maxLength={100} value={formData.name} onChange={handleInputChange} placeholder=" " required />
-                      <label htmlFor="f-name">Adınız Soyadınız</label>
-                    </div>
-                    <div className="field">
-                      <input id="f-phone" type="tel" name="phone" maxLength={30} pattern="[0-9\s\(\)+.\/\-]{7,}" title="Geçerli bir telefon numarası yazın" value={formData.phone} onChange={handleInputChange} placeholder=" " required />
-                      <label htmlFor="f-phone">Telefon Numaranız</label>
-                    </div>
-                    <div className="field">
-                      <textarea id="f-msg" rows="4" name="message" maxLength={3000} value={formData.message} onChange={handleInputChange} placeholder=" " required />
-                      <label htmlFor="f-msg">Mesajınız</label>
-                    </div>
-                    <button type="submit" disabled={formStatus.loading} className="group w-full inline-flex items-center justify-center gap-3 rounded-full bg-ink text-paper font-semibold py-4 hover:bg-amber-volt hover:text-ink transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
-                      <Bolt className={`w-5 h-5 ${formStatus.loading ? 'animate-pulse' : ''}`} />
-                      {formStatus.loading ? 'Gönderiliyor...' : 'Mesaj Gönder'}
-                    </button>
-                    <p className="text-ink/60 text-xs">Bilgilerinizi nasıl işlediğimizi <a href="/kvkk.html" className="underline hover:text-ink">KVKK aydınlatma metninde</a> okuyabilirsiniz.</p>
-                    {formStatus.success && <div className="p-4 rounded-2xl bg-green-100 text-green-800 text-sm">Mesajınız başarıyla gönderildi! En kısa sürede dönüş yapacağız.</div>}
-                    {formStatus.error && <div className="p-4 rounded-2xl bg-red-100 text-red-800 text-sm">{formStatus.error}</div>}
-                  </form>
+                  <a href="tel:+905326997633" className="mt-8 w-full inline-flex items-center justify-center gap-3 rounded-full bg-ink text-paper font-semibold py-4 hover:bg-amber-volt hover:text-ink transition-colors">
+                    <Bolt className="w-5 h-5" /> +90 532 699 76 33
+                  </a>
                 </Reveal>
               </div>
 
@@ -994,7 +949,6 @@ function App() {
           </div>
           <div className="mt-14 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-2 text-xs text-paper/40 font-mono">
             <span>© {new Date().getFullYear()} MERVOLT ELEKTRİK. Tüm hakları saklıdır.</span>
-            <a href="/kvkk.html" className="hover:text-paper">KVKK aydınlatma metni</a>
             <span>Devre sonu · topraklama ⏚</span>
           </div>
         </div>

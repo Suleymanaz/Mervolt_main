@@ -5,10 +5,10 @@ beforeEach(() => {
   window.history.pushState({}, '', '/?admin=true');
 });
 
-test('site açılır ve yönetim paneli sunmaz', () => {
+test('site açılır, form ve yönetim paneli sunmaz', () => {
   const { container } = render(<App />);
-  expect(screen.getByLabelText('Adınız Soyadınız')).toBeInTheDocument();
-  expect(container.querySelector('input[type="password"]')).toBeNull();
+  expect(screen.getByText('Teklif için arayın')).toBeInTheDocument();
+  expect(container.querySelector('form, input, textarea')).toBeNull();
 });
 
 test('boş referans ve marka bölümleri gösterilmez', () => {
