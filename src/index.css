@@ -342,3 +342,9 @@ button { -webkit-tap-highlight-color: transparent; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .hero-in, .reveal { opacity: 1; transform: none; filter: none; }
 }
+
+/* Last on purpose: utilities must win over the custom rules above. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+.font-display { font-stretch: 112%; }

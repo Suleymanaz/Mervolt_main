@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { supabase } from './supabaseClient';
-import Admin from './Admin';
+import REFERENCES from './data/references';
+import BRANDS from './data/brands';
 
 /* =========================================================
    DATA
@@ -11,10 +11,12 @@ const NAV = [
   { id: 'about', label: 'Hakkımızda' },
   { id: 'services', label: 'Hizmetler' },
   { id: 'process', label: 'Süreç' },
-  { id: 'references', label: 'Referanslar' },
-  { id: 'partners', label: 'Ortaklar' },
+  ...(REFERENCES.length > 0 ? [{ id: 'references', label: 'Referanslar' }] : []),
+  ...(BRANDS.length > 0 ? [{ id: 'partners', label: 'Markalar' }] : []),
   { id: 'contact', label: 'İletişim' },
 ];
+
+const sectionNo = (id) => String(NAV.findIndex((n) => n.id === id)).padStart(2, '0');
 
 const SERVICES = [
   { code: 'H-01', title: 'Malzemeli Taahhüt', desc: 'Elektrik altyapı projeleriniz için malzemeden işçiliğe anahtar teslim çözümler.', img: '/hizmet/taahhut.jpg' },
@@ -25,6 +27,8 @@ const SERVICES = [
   { code: 'H-06', title: 'Mühendislik', desc: 'Projelendirme, teknik çizim ve uygulama danışmanlığı.', img: '/hizmet/muhendislik.jpg' },
   { code: 'H-07', title: 'Güneş Enerjisi', desc: 'ORBİT bayiliği ile bireysel ve ticari, lisanslı ve lisanssız güneş enerjisi sistemleri.', img: '/hizmet/gunes.jpg' },
   { code: 'H-08', title: 'Enerji Depolama & Şarj', desc: 'Kesintisiz güç için batarya sistemleri ve elektrikli araç şarj çözümleri.', img: '/hizmet/depolama.jpg' },
+  { code: 'H-09', title: 'Görüntülü Diafon Sistemleri', desc: 'Konut, site ve iş yerleri için görüntülü diafon sistemlerinin kurulumu.', img: '/hizmet/diafon.jpg' },
+  { code: 'H-10', title: 'Kamera Sistemleri', desc: 'Ev, iş yeri ve tesisler için güvenlik kamerası sistemlerinin kurulumu.', img: '/hizmet/kamera.jpg', focus: '50% 20%' },
 ];
 
 const STEPS = [
@@ -390,14 +394,11 @@ function App() {
   const [lamps, setLamps] = useState(() => SERVICES.map(() => false));
   const [svcRef, svcInView] = useInView(0.25);
 
-  const [formData, setFormData] = useState({ name: '', phone: '', message: '' });
+  const [formData, setFormData] = useState({ name: '', phone: '', message: '', website: '' });
   const [formStatus, setFormStatus] = useState({ loading: false, success: false, error: null });
 
-  const [showAdmin, setShowAdmin] = useState(false);
-  const [references, setReferences] = useState([]);
   const [refIndex, setRefIndex] = useState(0);
   const [refCardImageIndices, setRefCardImageIndices] = useState({});
-  const [partners, setPartners] = useState([]);
   const [visibleCards, setVisibleCards] = useState(3);
 
   useSparks(powered);
@@ -436,23 +437,6 @@ function App() {
   const allLamps = (v) => setLamps(SERVICES.map(() => v));
   const litCount = lamps.filter(Boolean).length;
 
-  /* ---- data ---- */
-  const fetchReferences = useCallback(async () => {
-    const { data } = await supabase.from('project_references').select('*').order('sort_order', { ascending: true });
-    if (data) setReferences(data);
-  }, []);
-
-  const fetchPartners = useCallback(async () => {
-    const { data } = await supabase.from('partners').select('*').order('sort_order', { ascending: true });
-    if (data) setPartners(data);
-  }, []);
-
-  useEffect(() => {
-    fetchReferences();
-    fetchPartners();
-    if (window.location.search.includes('admin=true')) setShowAdmin(true);
-  }, [fetchReferences, fetchPartners]);
-
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 40);
@@ -469,7 +453,7 @@ function App() {
     };
   }, []);
 
-  const maxRefIndex = Math.max(0, references.length - visibleCards);
+  const maxRefIndex = Math.max(0, REFERENCES.length - visibleCards);
   useEffect(() => { setRefIndex((i) => Math.min(i, maxRefIndex)); }, [maxRefIndex]);
 
   const scrollToSection = useCallback((id) => {
@@ -506,7 +490,7 @@ function App() {
       });
       if (!response.ok) throw new Error('Mesaj gönderilemedi, lütfen telefonla ulaşın.');
       setFormStatus({ loading: false, success: true, error: null });
-      setFormData({ name: '', phone: '', message: '' });
+      setFormData({ name: '', phone: '', message: '', website: '' });
       setTimeout(() => setFormStatus((prev) => ({ ...prev, success: false })), 5000);
     } catch (error) {
       setFormStatus({ loading: false, success: false, error: error.message });
@@ -720,7 +704,7 @@ function App() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
               <Reveal>
                 <h2 className="font-display font-black text-4xl md:text-6xl leading-[0.95] tracking-tight max-w-3xl">
-                  Sekiz hat, <span className="voltage-text">tek pano.</span>
+                  On hat, <span className="voltage-text">tek pano.</span>
                 </h2>
               </Reveal>
               <Reveal delay={100}>
@@ -766,7 +750,7 @@ function App() {
                         </div>
                         <div className={`lg:hidden overflow-hidden transition-all duration-500 ${isActive ? 'max-h-72 mt-3 mb-2' : 'max-h-0'}`}>
                           <div className={`svc-photo relative rounded-2xl overflow-hidden ${lamps[i] ? 'lit' : ''}`}>
-                            <img src={s.img} alt={s.title} loading="lazy" className="w-full h-56 object-cover" />
+                            <img src={s.img} alt={s.title} loading="lazy" className="w-full h-56 object-cover" style={{ objectPosition: s.focus }} />
                             <span className="svc-off-note">Sigorta inik · hat kapalı</span>
                           </div>
                         </div>
@@ -816,16 +800,17 @@ function App() {
         </section>
 
         {/* ================= REFERENCES ================= */}
+        {REFERENCES.length > 0 && (
         <section id="references" className="bg-paper text-ink py-24 md:py-36">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-            <Reveal><SectionLabel index="04">Referanslarımız</SectionLabel></Reveal>
+            <Reveal><SectionLabel index={sectionNo('references')}>Referanslarımız</SectionLabel></Reveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
               <Reveal>
                 <h2 className="font-display font-black text-4xl md:text-6xl leading-[0.95] tracking-tight max-w-3xl">
                   Sahada <span className="marker">kanıtlanmış</span> işler.
                 </h2>
               </Reveal>
-              {references.length > visibleCards && (
+              {REFERENCES.length > visibleCards && (
                 <div className="flex gap-3">
                   <button onClick={() => setRefIndex(Math.max(0, refIndex - 1))} disabled={refIndex === 0} aria-label="Önceki" className="w-14 h-14 rounded-full border border-ink/20 flex items-center justify-center hover:bg-ink hover:text-paper disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink transition-colors">←</button>
                   <button onClick={() => setRefIndex(Math.min(maxRefIndex, refIndex + 1))} disabled={refIndex >= maxRefIndex} aria-label="Sonraki" className="w-14 h-14 rounded-full bg-ink text-paper flex items-center justify-center hover:bg-amber-volt hover:text-ink disabled:opacity-30 transition-colors">→</button>
@@ -833,20 +818,18 @@ function App() {
               )}
             </div>
 
-            {references.length > 0 ? (
-              <>
                 <div className="ref-carousel -mx-3">
                   <div className="ref-carousel-track" style={{ transform: `translateX(-${refIndex * (100 / visibleCards)}%)` }}>
-                    {references.map((ref, i) => {
+                    {REFERENCES.map((ref, i) => {
                       const showSecond = (refCardImageIndices[ref.id] || 0) === 1;
                       return (
                         <div key={ref.id} className="ref-card" style={{ width: `${100 / visibleCards}%` }}>
                           <article className="group h-full">
-                            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-ink cursor-pointer" onClick={() => ref.image2_url && toggleRefCardImage(ref.id)}>
-                              <img src={showSecond ? ref.image2_url : ref.image1_url} alt={ref.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-ink cursor-pointer" onClick={() => ref.image2 && toggleRefCardImage(ref.id)}>
+                              <img src={showSecond ? ref.image2 : ref.image1} alt={ref.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                               <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                               <span className="absolute top-4 left-4 rounded-full bg-paper/90 backdrop-blur px-3 py-1 font-mono text-[11px] tracking-widest">#{String(i + 1).padStart(2, '0')}</span>
-                              {ref.image2_url && (
+                              {ref.image2 && (
                                 <span className="absolute bottom-4 right-4 flex gap-1.5">
                                   <span className={`h-2 rounded-full transition-all ${!showSecond ? 'w-6 bg-amber-volt' : 'w-2 bg-paper/70'}`} />
                                   <span className={`h-2 rounded-full transition-all ${showSecond ? 'w-6 bg-amber-volt' : 'w-2 bg-paper/70'}`} />
@@ -868,35 +851,26 @@ function App() {
                     <div className="h-full bg-amber-volt rounded-full transition-all duration-500" style={{ width: `${((refIndex + 1) / (maxRefIndex + 1)) * 100}%` }} />
                   </div>
                 )}
-              </>
-            ) : (
-              <div className="rounded-3xl border border-dashed border-ink/20 py-16 text-center text-ink/40">Henüz referans eklenmemiş.</div>
-            )}
           </div>
         </section>
+        )}
 
         {/* ================= PARTNERS ================= */}
-        <section id="partners" className="bg-paper text-ink pb-24 md:pb-36">
+        {BRANDS.length > 0 && (
+        <section id="partners" className="bg-paper text-ink py-24 md:py-36">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-            <Reveal><SectionLabel index="05">Çalışma Ortaklarımız</SectionLabel></Reveal>
-            <Reveal><h2 className="font-display font-black text-3xl md:text-5xl leading-[0.95] tracking-tight mb-12">Güvendiğimiz markalar.</h2></Reveal>
+            <Reveal><SectionLabel index={sectionNo('partners')}>Markalar</SectionLabel></Reveal>
+            <Reveal><h2 className="font-display font-black text-3xl md:text-5xl leading-[0.95] tracking-tight mb-12">Satışını yaptığımız markalar.</h2></Reveal>
+            <ul className="flex flex-wrap items-center gap-x-12 gap-y-8 border-y border-ink/10 py-10">
+              {BRANDS.map((b) => (
+                <li key={b.id} className="font-display font-bold text-xl">
+                  {b.logo ? <img src={b.logo} alt={b.name} loading="lazy" className="h-12 w-auto" /> : b.name}
+                </li>
+              ))}
+            </ul>
           </div>
-          {partners.length > 0 ? (
-            <div className="border-y border-ink/10 py-10 bg-white/50">
-              <div className="marquee-container">
-                <div className="marquee-track">
-                  {[...partners, ...partners, ...partners].map((p, i) => (
-                    <div key={`${p.id}-${i}`} className="marquee-item"><img src={p.logo_url} alt={p.name} title={p.name} /></div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-              <div className="rounded-3xl border border-dashed border-ink/20 py-16 text-center text-ink/40">Henüz çalışma ortağı eklenmemiş.</div>
-            </div>
-          )}
         </section>
+        )}
 
         {/* ================= TICKER ================= */}
         <section className="bg-amber-volt text-ink overflow-hidden" aria-hidden="true">
@@ -915,7 +889,7 @@ function App() {
         <section id="contact" className="relative py-24 md:py-36 overflow-hidden">
           <div className="absolute -bottom-40 -left-40 w-[520px] h-[520px] rounded-full bg-amber-volt/15 blur-[120px]" aria-hidden="true" />
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-            <Reveal><SectionLabel index="06" dark>İletişim</SectionLabel></Reveal>
+            <Reveal><SectionLabel index={sectionNo('contact')} dark>İletişim</SectionLabel></Reveal>
             <Reveal>
               <h2 className="font-display font-black text-5xl md:text-8xl leading-[0.9] tracking-tight">
                 Projenize<br /><span className="voltage-text">enerji</span> verelim.
@@ -954,16 +928,17 @@ function App() {
                     <Lamp on={formStatus.success} size={34} className="lamp-light-bg shrink-0" />
                   </div>
                   <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+                    <input type="text" name="website" value={formData.website} onChange={handleInputChange} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
                     <div className="field">
-                      <input id="f-name" type="text" name="name" value={formData.name} onChange={handleInputChange} placeholder=" " required />
+                      <input id="f-name" type="text" name="name" maxLength={100} value={formData.name} onChange={handleInputChange} placeholder=" " required />
                       <label htmlFor="f-name">Adınız Soyadınız</label>
                     </div>
                     <div className="field">
-                      <input id="f-phone" type="tel" name="phone" value={formData.phone} onChange={handleInputChange} placeholder=" " required />
+                      <input id="f-phone" type="tel" name="phone" maxLength={30} pattern="[0-9\s\(\)+.\/\-]{7,}" title="Geçerli bir telefon numarası yazın" value={formData.phone} onChange={handleInputChange} placeholder=" " required />
                       <label htmlFor="f-phone">Telefon Numaranız</label>
                     </div>
                     <div className="field">
-                      <textarea id="f-msg" rows="4" name="message" value={formData.message} onChange={handleInputChange} placeholder=" " required />
+                      <textarea id="f-msg" rows="4" name="message" maxLength={3000} value={formData.message} onChange={handleInputChange} placeholder=" " required />
                       <label htmlFor="f-msg">Mesajınız</label>
                     </div>
                     <button type="submit" disabled={formStatus.loading} className="group w-full inline-flex items-center justify-center gap-3 rounded-full bg-ink text-paper font-semibold py-4 hover:bg-amber-volt hover:text-ink transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
@@ -1034,12 +1009,6 @@ function App() {
       <a href="tel:+905326997633" aria-label="Ara" className={`md:hidden fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-amber-volt text-ink flex items-center justify-center shadow-2xl shadow-amber-volt/40 pulse-ring transition-all duration-300 ${pastHero && powered ? 'opacity-100 scale-100' : 'opacity-0 scale-50 pointer-events-none'}`}>
         <Bolt className="w-6 h-6" />
       </a>
-
-      {showAdmin && (
-        <div className="text-ink font-sans">
-          <Admin onClose={() => { setShowAdmin(false); fetchReferences(); fetchPartners(); }} />
-        </div>
-      )}
     </div>
   );
 }
