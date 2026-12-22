@@ -945,6 +945,7 @@ function App() {
                       <Bolt className={`w-5 h-5 ${formStatus.loading ? 'animate-pulse' : ''}`} />
                       {formStatus.loading ? 'Gönderiliyor...' : 'Mesaj Gönder'}
                     </button>
+                    <p className="text-ink/60 text-xs">Bilgilerinizi nasıl işlediğimizi <a href="/kvkk.html" className="underline hover:text-ink">KVKK aydınlatma metninde</a> okuyabilirsiniz.</p>
                     {formStatus.success && <div className="p-4 rounded-2xl bg-green-100 text-green-800 text-sm">Mesajınız başarıyla gönderildi! En kısa sürede dönüş yapacağız.</div>}
                     {formStatus.error && <div className="p-4 rounded-2xl bg-red-100 text-red-800 text-sm">{formStatus.error}</div>}
                   </form>
@@ -993,6 +994,7 @@ function App() {
           </div>
           <div className="mt-14 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-2 text-xs text-paper/40 font-mono">
             <span>© {new Date().getFullYear()} MERVOLT ELEKTRİK. Tüm hakları saklıdır.</span>
+            <a href="/kvkk.html" className="hover:text-paper">KVKK aydınlatma metni</a>
             <span>Devre sonu · topraklama ⏚</span>
           </div>
         </div>
